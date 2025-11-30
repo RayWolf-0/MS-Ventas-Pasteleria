@@ -16,9 +16,13 @@ public class VentaAssemblerModel implements RepresentationModelAssembler<Ventas,
     public EntityModel<Ventas> toModel(Ventas v) {
         return EntityModel.of(
             v,
-            linkTo(methodOn(VentasController.class).BuscarunaVenta(0)).withRel("Listar-Venta-Buscada"),
-            linkTo(methodOn(VentasController.class).ListarVentas()).withRel("Todas-Las-Ventas")
+            linkTo(methodOn(VentasController.class).buscarUnaVenta(v.getIdVenta()))
+                    .withRel("venta-encontrada"),
+
+            linkTo(methodOn(VentasController.class).listarVentas())
+                    .withRel("todas-las-ventas")
         );
     }
 }
+
 

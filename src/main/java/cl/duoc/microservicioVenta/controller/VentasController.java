@@ -5,28 +5,20 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import cl.duoc.microservicioVenta.Assembler.VentaAssemblerModel;
 import cl.duoc.microservicioVenta.model.Ventas;
 import cl.duoc.microservicioVenta.service.VentasService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameters;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
-@RequestMapping("/api/v1/Ventas")
-
+@CrossOrigin(origins = "http://localhost:3000")
+@RequestMapping("/api/v1/ventas")
 public class VentasController {
 
     @Autowired
@@ -35,70 +27,85 @@ public class VentasController {
     @Autowired
     private VentaAssemblerModel assembler;
 
-    //Endpoint para listar las ventas
+    // -----------------------------------------------------------
+    // GET: LISTAR TODAS LAS VENTAS
+    // -----------------------------------------------------------
     @GetMapping
-    @Operation(summary = "Listado de ventas", description = "Operación que lista las ventas")
+    @Operation(summary = "Listado de ventas", description = "Operación que lista todas las ventas")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Se listó correctamente las ventas",
+        @ApiResponse(responseCode = "200", description = "Se listaron correctamente las ventas",
             content = @Content(mediaType = "application/json",
                                 schema = @Schema(implementation = Ventas.class))),
-        @ApiResponse(responseCode = "404", description = "No se encontro nada en las ventas",
-                content = @Content(mediaType = "application/json",
-                schema = @Schema(type = "string", example = "no se encuentran Datos")))
+        @ApiResponse(responseCode = "404", description = "No hay ventas registradas",
+            content = @Content(mediaType = "application/json",
+                                schema = @Schema(type = "string", example = "No hay ventas")))
     })
-    public ResponseEntity<?> ListarVentas(){
-        List<Ventas> Ventas = ventasservice.BuscarVentas();
-        if (Ventas.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No hay ventas"); 
-        } else {
-            return ResponseEntity.ok(assembler.toCollectionModel(Ventas));
-            
+    public ResponseEntity<?> listarVentas() {
+
+        List<Ventas> ventas = ventasservice.buscarVentas();
+
+        if (ventas.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                 .body("No hay ventas");
         }
+
+        return ResponseEntity.ok(assembler.toCollectionModel(ventas));
     }
 
-    //Endpoint para buscar una venta
+    // -----------------------------------------------------------
+    // GET: BUSCAR UNA VENTA POR ID
+    // -----------------------------------------------------------
     @GetMapping("/{id_venta}")
-    @Operation(summary = "Endpoint que busca una venta", description = "Operación que busca y lista una venta")
-    @Parameters(value = {
-        @Parameter(name = "idItem", description = "Id del item que se va a buscar", in = ParameterIn.PATH, required = true)
-    })
+    @Operation(summary = "Buscar una venta", description = "Operación que busca una venta por ID")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Se lista correctamente El Item",
+        @ApiResponse(responseCode = "200", description = "Venta encontrada",
             content = @Content(mediaType = "application/json",
                                 schema = @Schema(implementation = Ventas.class))),
-        @ApiResponse(responseCode = "404", description = "No se encuentran venta",
-                content = @Content(mediaType = "application/json",
-                schema = @Schema(type = "string", example = "No se encuentran ventas")))
+        @ApiResponse(responseCode = "404", description = "Venta no encontrada",
+            content = @Content(mediaType = "application/json",
+                                schema = @Schema(type = "string", example = "Venta no encontrada")))
     })
-    public ResponseEntity<?> BuscarunaVenta(@PathVariable int id_venta){
+    public ResponseEntity<?> buscarUnaVenta(@PathVariable String id_venta) {
+
         try {
-            Ventas ventabuscada = ventasservice.BuscarunaVenta(id_venta);
-            return ResponseEntity.ok(assembler.toModel(ventabuscada));
+            Ventas venta = ventasservice.buscarUnaVenta(id_venta);
+            return ResponseEntity.ok(assembler.toModel(venta));
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Venta no encontrada");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                                 .body("Venta no encontrada");
         }
     }
 
-    //Endpoint para guardar una venta
-    @PostMapping("/{id_venta}")
-    @Operation(summary = "Endpoint que registra una venta", description = "Endpoint que registra una venta", 
-    requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Objeto venta que se va a registrar", required = true,
-    content = @Content(schema = @Schema(implementation = Ventas.class))
-    ))
+    // -----------------------------------------------------------
+    // POST: CREAR UNA VENTA
+    // -----------------------------------------------------------
+    @PostMapping
+    @Operation(summary = "Registrar una venta",
+               description = "Endpoint que registra una nueva venta",
+               requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                   description = "Objeto venta a registrar",
+                   required = true,
+                   content = @Content(schema = @Schema(implementation = Ventas.class))
+               ))
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200",description = "Indica que se registro correctamente la venta", 
-        content = @Content(mediaType = "application/json", schema = @Schema(implementation = Ventas.class))),
-        @ApiResponse(responseCode = "500", description = "Indica que no se logro registrar la venta",
-        content = @Content(schema = @Schema(type = "String", example = "No se puede registar la venta")))
+        @ApiResponse(responseCode = "200", description = "Venta registrada correctamente",
+            content = @Content(mediaType = "application/json",
+                                schema = @Schema(implementation = Ventas.class))),
+        @ApiResponse(responseCode = "500", description = "Error al registrar la venta",
+            content = @Content(schema = @Schema(type = "string", example = "No se pudo registrar la venta")))
     })
-    public ResponseEntity<?> GuardarVenta(@RequestBody Ventas ventaguardar){
+    public ResponseEntity<?> guardarVenta(@RequestBody Ventas ventaguardar) {
         try {
-            Ventas registrarventa = ventasservice.GuardarVenta(ventaguardar);
+            Ventas registrarventa = ventasservice.guardarVenta(ventaguardar);
+
             return ResponseEntity.ok(assembler.toModel(registrarventa));
+
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Venta no guardada");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                 .body("No se pudo registrar la venta");
         }
     }
-
-
 }
+
+

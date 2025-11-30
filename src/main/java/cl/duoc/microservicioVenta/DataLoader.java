@@ -54,7 +54,7 @@ public class DataLoader implements CommandLineRunner {
             venta.setMontoTotal(1000.0 + random.nextInt(49000));
 
             // Guardar
-            ventasService.GuardarVenta(venta);
+            ventasService.guardarVenta(venta);
 
             System.out.println("Venta guardada: " + venta.getIdVenta());
         }

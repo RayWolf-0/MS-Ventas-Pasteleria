@@ -1,9 +1,7 @@
 package cl.duoc.microservicioVenta.model;
 
 import java.time.LocalDate;
-
 import com.fasterxml.jackson.annotation.JsonFormat;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +20,7 @@ import lombok.NoArgsConstructor;
 public class Ventas {
 
     @Id
-    @Column(name = "ID_VENTA", nullable = false, length = 20)
+    @Column(name = "ID_VENTA", nullable = false, length = 50)
     private String idVenta;
 
     @Column(name = "ID_USUARIO", length = 20)
@@ -38,5 +36,6 @@ public class Ventas {
     @Column(name = "ID_BOLETA", length = 10)
     private String idBoleta;
 }
+
 
 
